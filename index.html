@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebGIS Ambiental - Município de Bonópolis</title>
+    
+    <!-- Google Fonts: Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    
+    <style>
+        /* Modern CSS Reset & Custom CSS variables */
+        :root {
+            --bg-dark: #0a0f1d;
+            --bg-card: rgba(15, 23, 42, 0.75);
+            --border-glow: rgba(56, 189, 248, 0.2);
+            --border-glow-active: rgba(56, 189, 248, 0.45);
+            --primary: #38bdf8;
+            --primary-hover: #0ea5e9;
+            --accent: #a855f7;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --shadow-premium: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+        }
+
+        /* Fullscreen Map styling */
+        #map {
+            height: 100vh;
+            width: 100vw;
+            z-index: 1;
+        }
+
+        /* Glassmorphism Sidebar */
+        .sidebar {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            bottom: 20px;
+            width: 380px;
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glow);
+            border-radius: 16px;
+            z-index: 1000;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-shadow: var(--shadow-premium);
+            transition: var(--transition-smooth);
+            pointer-events: auto;
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 16px;
+        }
+
+        .sidebar-header i {
+            font-size: 24px;
+            color: var(--primary);
+            filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.5));
+        }
+
+        .sidebar-title h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #fff 30%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-title p {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 2px;
+        }
+
+        /* Collapsible Section styles */
+        .section-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: var(--transition-smooth);
+        }
+
+        .section-card:hover {
+            border-color: rgba(56, 189, 248, 0.15);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .section-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Custom layer switcher list in Sidebar */
+        .layer-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .layer-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            transition: var(--transition-smooth);
+        }
+
+        .layer-item:hover {
+            background: rgba(56, 189, 248, 0.05);
+            border-color: rgba(56, 189, 248, 0.1);
+        }
+
+        .layer-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .layer-color-indicator {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .layer-name {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        /* Toggle switch style */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 36px;
+            height: 20px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #334155;
+            transition: .4s;
+            border-radius: 20px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary);
+            box-shadow: 0 0 8px var(--primary);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(16px);
+        }
+
+        /* Info Panel Attributes display */
+        .info-panel {
+            flex-grow: 1;
+            overflow-y: auto;
+            max-height: 250px;
+            padding-right: 4px;
+        }
+
+        .info-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 10px;
+            color: var(--text-muted);
+            text-align: center;
+            font-size: 13px;
+            gap: 8px;
+            border: 1px dashed rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+        }
+
+        .info-placeholder i {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .attributes-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            color: var(--text-main);
+        }
+
+        .attributes-table th, .attributes-table td {
+            padding: 8px 10px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .attributes-table th {
+            color: var(--primary);
+            font-weight: 600;
+            width: 40%;
+        }
+
+        .attributes-table tr:hover {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        /* Floating buttons & overlays */
+        .floating-controls {
+            position: absolute;
+            bottom: 24px;
+            right: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 1000;
+        }
+
+        .premium-btn {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-glow);
+            color: var(--text-main);
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: var(--shadow-premium);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition-smooth);
+        }
+
+        .premium-btn:hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .premium-btn i {
+            color: var(--primary);
+        }
+
+        /* Loading overlay overlay styling */
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 15, 29, 0.9);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            transition: opacity 0.5s ease;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(56, 189, 248, 0.1);
+            border-left-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.4));
+        }
+
+        .loading-text {
+            font-family: 'Outfit', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .loading-subtext {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Coordinates display overlay */
+        .coords-display {
+            position: absolute;
+            bottom: 24px;
+            left: 420px;
+            background: rgba(10, 15, 29, 0.7);
+            backdrop-filter: blur(8px);
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 11px;
+            font-family: monospace;
+            color: var(--text-muted);
+            pointer-events: none;
+            z-index: 1000;
+            display: flex;
+            gap: 12px;
+        }
+
+        .coords-display span strong {
+            color: var(--primary);
+        }
+
+        /* Customize Leaflet default controls to fit our theme */
+        .leaflet-bar {
+            border: 1px solid var(--border-glow) !important;
+            border-radius: 10px !important;
+            overflow: hidden;
+            box-shadow: var(--shadow-premium) !important;
+        }
+
+        .leaflet-bar a {
+            background-color: var(--bg-card) !important;
+            color: var(--text-main) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+            transition: var(--transition-smooth);
+        }
+
+        .leaflet-bar a:hover {
+            background-color: rgba(56, 189, 248, 0.15) !important;
+            color: var(--primary) !important;
+        }
+
+        .leaflet-control-attribution {
+            background: rgba(10, 15, 29, 0.7) !important;
+            color: var(--text-muted) !important;
+            backdrop-filter: blur(4px);
+        }
+        
+        .leaflet-control-attribution a {
+            color: var(--primary) !important;
+        }
+
+        /* Leaflet popups styling */
+        .leaflet-popup-content-wrapper {
+            background: var(--bg-dark) !important;
+            border: 1px solid var(--border-glow) !important;
+            color: var(--text-main) !important;
+            border-radius: 12px !important;
+            padding: 6px !important;
+            box-shadow: var(--shadow-premium) !important;
+            backdrop-filter: blur(12px);
+        }
+
+        .leaflet-popup-tip {
+            background: var(--bg-dark) !important;
+            border-left: 1px solid var(--border-glow) !important;
+            border-bottom: 1px solid var(--border-glow) !important;
+        }
+
+        .popup-header {
+            font-family: 'Outfit', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--primary);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 6px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .popup-table-container {
+            max-height: 200px;
+            overflow-y: auto;
+            font-size: 11px;
+        }
+
+        .popup-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .popup-table td {
+            padding: 5px 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            vertical-align: top;
+        }
+
+        .popup-key {
+            font-weight: 600;
+            color: var(--text-muted);
+            width: 45%;
+        }
+
+        .popup-value {
+            color: var(--text-main);
+            word-break: break-all;
+        }
+
+        /* Toast notification toast style */
+        .toast-notification {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(12px);
+            border-left: 4px solid var(--primary);
+            border: 1px solid var(--border-glow);
+            border-left-width: 4px;
+            padding: 16px 20px;
+            border-radius: 8px;
+            z-index: 9999;
+            box-shadow: var(--shadow-premium);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transform: translateX(120%);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .toast-notification.active {
+            transform: translateX(0);
+        }
+
+        .toast-content h4 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .toast-content p {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Responsive design for tablets and mobile */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: calc(100vw - 40px);
+                bottom: auto;
+                height: 380px;
+            }
+            .coords-display {
+                left: 20px;
+                bottom: 80px;
+            }
+            .floating-controls {
+                bottom: auto;
+                top: 20px;
+                right: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <div class="loading-text">Carregando Ambiente WebGIS</div>
+        <div class="loading-subtext" id="loadingStatus">Inicializando serviços de mapa...</div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast-notification" id="toastNotification">
+        <i class="fa-solid fa-circle-check" style="color: var(--primary); font-size: 20px;"></i>
+        <div class="toast-content">
+            <h4>Dados Ambientais Carregados</h4>
+            <p>Os arquivos GeoJSON de Bonópolis foram importados com sucesso.</p>
+        </div>
+    </div>
+
+    <!-- Map container -->
+    <div id="map"></div>
+
+    <!-- Glassmorphism Sidebar Controls -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <i class="fa-solid fa-map-location-dot"></i>
+            <div class="sidebar-title">
+                <h1>WebGIS Ambiental</h1>
+                <p>Análise Territorial de Bonópolis</p>
+            </div>
+        </div>
+
+        <!-- Base Layers Control Card -->
+        <div class="section-card">
+            <div class="section-title">
+                <span>Mapa de Fundo</span>
+                <i class="fa-solid fa-layer-group"></i>
+            </div>
+            <!-- Beautiful quick-select custom layer items -->
+            <ul class="layer-list">
+                <li class="layer-item">
+                    <div class="layer-info">
+                        <i class="fa-solid fa-map" style="color: var(--primary);"></i>
+                        <span class="layer-name">OpenStreetMap</span>
+                    </div>
+                    <label class="switch">
+                        <input type="radio" name="basemap" id="btnOsm" checked>
+                        <span class="slider"></span>
+                    </label>
+                </li>
+                <li class="layer-item">
+                    <div class="layer-info">
+                        <i class="fa-solid fa-satellite" style="color: var(--accent);"></i>
+                        <span class="layer-name">Esri Satellite</span>
+                    </div>
+                    <label class="switch">
+                        <input type="radio" name="basemap" id="btnEsri">
+                        <span class="slider"></span>
+                    </label>
+                </li>
+            </ul>
+        </div>
+
+        <!-- GeoJSON Layers Switchers Card -->
+        <div class="section-card">
+            <div class="section-title">
+                <span>Camadas Temáticas</span>
+                <i class="fa-solid fa-sliders"></i>
+            </div>
+            <ul class="layer-list">
+                <li class="layer-item">
+                    <div class="layer-info">
+                        <span class="layer-color-indicator" style="border: 2px dashed #333333; background: transparent;"></span>
+                        <span class="layer-name">Malha Municipal (Imóvel)</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="checkMalha" checked>
+                        <span class="slider"></span>
+                    </label>
+                </li>
+                <li class="layer-item">
+                    <div class="layer-info">
+                        <span class="layer-color-indicator" style="background-color: #0D47A1;"></span>
+                        <span class="layer-name">Drenagem (Rios)</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="checkDrenagem" checked>
+                        <span class="slider"></span>
+                    </label>
+                </li>
+                <li class="layer-item">
+                    <div class="layer-info">
+                        <span class="layer-color-indicator" style="background-color: rgba(144, 202, 249, 0.6); border: 1px solid rgba(56, 189, 248, 0.4);"></span>
+                        <span class="layer-name">Buffer (Área Geoportal)</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="checkBuffer" checked>
+                        <span class="slider"></span>
+                    </label>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Selected Feature Attributes Info Panel Card -->
+        <div class="section-card" style="flex-grow: 1; display: flex; flex-direction: column;">
+            <div class="section-title">
+                <span>Tabela de Atributos</span>
+                <i class="fa-solid fa-circle-info"></i>
+            </div>
+            <div class="info-panel" id="infoPanel">
+                <div class="info-placeholder">
+                    <i class="fa-solid fa-mouse-pointer"></i>
+                    <span>Clique em um polígono ou linha do mapa para inspecionar seus atributos espaciais.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bounding Coordinates display overlay -->
+    <div class="coords-display" id="coordsDisplay">
+        <span><i class="fa-solid fa-location-crosshairs"></i> Lat: <strong id="latVal">-13.668</strong></span>
+        <span>Lon: <strong id="lonVal">-49.670</strong></span>
+        <span>Zoom: <strong id="zoomVal">10</strong></span>
+    </div>
+
+    <!-- Floating Buttons panel -->
+    <div class="floating-controls">
+        <button class="premium-btn" id="btnFitData" title="Focar nos dados de Goiás (Bonópolis)">
+            <i class="fa-solid fa-compress"></i>
+            <span>Ir para Bonópolis</span>
+        </button>
+        <button class="premium-btn" id="btnFitAriquemes" title="Focar em Ariquemes (Rondônia)">
+            <i class="fa-solid fa-location-arrow"></i>
+            <span>Ir para Ariquemes</span>
+        </button>
+    </div>
+
+    <!-- Leaflet JS CDN -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    
+    <script>
+        // DOM Elements
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const loadingStatus = document.getElementById('loadingStatus');
+        const toastNotification = document.getElementById('toastNotification');
+        const infoPanel = document.getElementById('infoPanel');
+        
+        const latVal = document.getElementById('latVal');
+        const lonVal = document.getElementById('lonVal');
+        const zoomVal = document.getElementById('zoomVal');
+        
+        const btnOsm = document.getElementById('btnOsm');
+        const btnEsri = document.getElementById('btnEsri');
+        
+        const checkMalha = document.getElementById('checkMalha');
+        const checkDrenagem = document.getElementById('checkDrenagem');
+        const checkBuffer = document.getElementById('checkBuffer');
+        
+        const btnFitData = document.getElementById('btnFitData');
+        const btnFitAriquemes = document.getElementById('btnFitAriquemes');
+
+        // Bounding Coordinates for initial center views
+        const ARIQUEMES_COORDS = [-9.9133, -63.0408];
+        const BONOPOLIS_COORDS = [-13.63, -49.80];
+
+        // Layer References
+        let map;
+        let areaImovelLayer, hidrografiaMunLayer, hidrografiaAreaLayer;
+        let layerControl;
+
+        // Initialize Map
+        function initMap() {
+            // Set initial map view as requested to Rondônia/Ariquemes coordinates
+            map = L.map('map', {
+                zoomControl: true,
+                center: ARIQUEMES_COORDS,
+                zoom: 11,
+                // Avoid plain default buttons style
+                zoomAnimation: true,
+                fadeAnimation: true
+            });
+
+            // Adjust Zoom Control position
+            map.zoomControl.setPosition('bottomright');
+
+            // Define Basemaps
+            const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '© OpenStreetMap contributors'
+            });
+
+            const esri = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                maxZoom: 18,
+                attribution: 'Tiles © Esri — Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+            });
+
+            // Add default basemap
+            osm.addTo(map);
+
+            // Handle Basemap Toggles in Sidebar (Sync with input choices)
+            btnOsm.addEventListener('change', () => {
+                if (btnOsm.checked) {
+                    map.addLayer(osm);
+                    map.removeLayer(esri);
+                }
+            });
+
+            btnEsri.addEventListener('change', () => {
+                if (btnEsri.checked) {
+                    map.addLayer(esri);
+                    map.removeLayer(osm);
+                }
+            });
+
+            // Track Mouse coordinates and update floating coordinates display
+            map.on('mousemove', (e) => {
+                latVal.textContent = e.latlng.lat.toFixed(6);
+                lonVal.textContent = e.latlng.lng.toFixed(6);
+            });
+
+            map.on('zoomend', () => {
+                zoomVal.textContent = map.getZoom();
+            });
+
+            // Initialize Bounding Box zoom trigger buttons
+            btnFitAriquemes.addEventListener('click', () => {
+                map.flyTo(ARIQUEMES_COORDS, 11, { duration: 1.5 });
+            });
+
+            btnFitData.addEventListener('click', () => {
+                // Fly directly to loaded data boundaries
+                if (areaImovelLayer && map.hasLayer(areaImovelLayer)) {
+                    map.fitBounds(areaImovelLayer.getBounds(), { padding: [50, 50], animate: true, duration: 1.5 });
+                } else {
+                    map.flyTo(BONOPOLIS_COORDS, 11, { duration: 1.5 });
+                }
+            });
+
+            // Load GeoJSON Data
+            loadAllGeoJSONLayers(osm, esri);
+        }
+
+        // Shared Feature Interaction Function
+        function onEachFeatureGeneric(feature, layer, layerName) {
+            // Build visual popup with properties
+            if (feature.properties) {
+                let popupHtml = `<div class="popup-header"><i class="fa-solid fa-vector-square"></i> Atributos (${layerName})</div>`;
+                popupHtml += `<div class="popup-table-container"><table class="popup-table">`;
+                
+                for (const key in feature.properties) {
+                    if (Object.hasOwnProperty.call(feature.properties, key)) {
+                        const val = feature.properties[key];
+                        popupHtml += `
+                            <tr>
+                                <td class="popup-key">${key}</td>
+                                <td class="popup-value">${val !== null ? val : '<em>nulo</em>'}</td>
+                            </tr>`;
+                    }
+                }
+                popupHtml += `</table></div>`;
+                
+                layer.bindPopup(popupHtml, {
+                    maxWidth: 320,
+                    minWidth: 260
+                });
+            }
+
+            // Sync with sidebar info table when clicking feature
+            layer.on('click', (e) => {
+                // Focus slightly on clicked element
+                L.DomEvent.stopPropagation(e);
+                showAttributesInSidebar(feature.properties, layerName);
+            });
+        }
+
+        // Show Attributes on Sidebar info panel
+        function showAttributesInSidebar(properties, layerName) {
+            if (!properties || Object.keys(properties).length === 0) return;
+
+            let sidebarHtml = `
+                <div style="margin-bottom: 12px; font-weight: 600; color: var(--primary); font-size: 13px; display: flex; align-items: center; gap: 6px;">
+                    <i class="fa-solid fa-file-invoice"></i> Camada: ${layerName}
+                </div>
+                <table class="attributes-table">`;
+            
+            for (const key in properties) {
+                if (Object.hasOwnProperty.call(properties, key)) {
+                    const val = properties[key];
+                    sidebarHtml += `
+                        <tr>
+                            <th>${key}</th>
+                            <td>${val !== null ? val : '<span style="color: var(--text-muted);">nulo</span>'}</td>
+                        </tr>`;
+                }
+            }
+            sidebarHtml += `</table>`;
+            
+            infoPanel.innerHTML = sidebarHtml;
+        }
+
+        // Styles Definitions matching user requirements
+        const styles = {
+            malha: {
+                color: '#333333',         // Cinza escuro contorno
+                weight: 2,                 // Espessura da linha
+                dashArray: '6, 6',         // Linha tracejada
+                fillColor: 'transparent',  // Preenchimento transparente
+                fillOpacity: 0             // Totalmente transparente
+            },
+            drenagem: {
+                color: '#0D47A1',         // Azul escuro contínuo
+                weight: 2,                 // Espessura 2px
+                opacity: 0.95
+            },
+            buffer: {
+                fillColor: '#90CAF9',     // Azul claro
+                fillOpacity: 0.4,          // Opacidade de 40%
+                color: 'transparent',      // Sem contorno
+                weight: 0
+            }
+        };
+
+        // Asynchronous loading of all three GeoJSON layers using fetch API
+        async function loadAllGeoJSONLayers(osm, esri) {
+            try {
+                // 1. Load Area Imóvel (Malha Municipal)
+                loadingStatus.textContent = 'Carregando Malha Municipal (Goiás/Bonópolis)...';
+                const resMalha = await fetch('./data/AREA_IMOVEL_Municipio_Bonopolis.geojson');
+                if (!resMalha.ok) throw new Error('Não foi possível ler AREA_IMOVEL_Municipio_Bonopolis.geojson');
+                const malhaGeojson = await resMalha.json();
+
+                areaImovelLayer = L.geoJSON(malhaGeojson, {
+                    style: styles.malha,
+                    onEachFeature: (feature, layer) => onEachFeatureGeneric(feature, layer, 'Malha Municipal')
+                }).addTo(map);
+
+                // 2. Load Drenagem (Hidrografia)
+                loadingStatus.textContent = 'Carregando Linhas de Drenagem...';
+                const resDrenagem = await fetch('./data/Hidrografia_Municipio_Bonopolis.geojson');
+                if (!resDrenagem.ok) throw new Error('Não foi possível ler Hidrografia_Municipio_Bonopolis.geojson');
+                const drenagemGeojson = await resDrenagem.json();
+
+                hidrografiaMunLayer = L.geoJSON(drenagemGeojson, {
+                    style: styles.drenagem,
+                    onEachFeature: (feature, layer) => onEachFeatureGeneric(feature, layer, 'Drenagem')
+                }).addTo(map);
+
+                // 3. Load Buffer Geoportal (Hidrografia Area)
+                loadingStatus.textContent = 'Carregando Áreas de Buffer Geoportal...';
+                const resBuffer = await fetch('./data/Hidrografia_Area_Geoportal.geojson');
+                if (!resBuffer.ok) throw new Error('Não foi possível ler Hidrografia_Area_Geoportal.geojson');
+                const bufferGeojson = await resBuffer.json();
+
+                hidrografiaAreaLayer = L.geoJSON(bufferGeojson, {
+                    style: styles.buffer,
+                    onEachFeature: (feature, layer) => onEachFeatureGeneric(feature, layer, 'Buffer')
+                }).addTo(map);
+
+                // Initialize L.control.layers at the top right as requested
+                const baseMaps = {
+                    "OpenStreetMap": osm,
+                    "Esri World Imagery": esri
+                };
+
+                const overlayMaps = {
+                    "Malha Municipal": areaImovelLayer,
+                    "Drenagem": hidrografiaMunLayer,
+                    "Buffer": hidrografiaAreaLayer
+                };
+
+                layerControl = L.control.layers(baseMaps, overlayMaps, {
+                    position: 'topright',
+                    collapsed: false // Kept expanded for visual excellence
+                }).addTo(map);
+
+                // Sync custom Sidebar switches with map layers toggle
+                setupLayerToggles();
+
+                // Successfully loaded all data, fade out loader
+                loadingOverlay.style.opacity = 0;
+                setTimeout(() => {
+                    loadingOverlay.style.display = 'none';
+                }, 500);
+
+                // Show toast notification
+                toastNotification.classList.add('active');
+                setTimeout(() => {
+                    toastNotification.classList.remove('active');
+                }, 4000);
+
+                // Zoom immediately to loaded Bonópolis data with a beautiful smooth bound fit
+                map.fitBounds(areaImovelLayer.getBounds(), { padding: [50, 50], animate: true, duration: 1.5 });
+
+            } catch (err) {
+                console.error('Erro ao carregar dados espaciais:', err);
+                loadingStatus.innerHTML = `<span style="color: #ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> Falha ao carregar</span>`;
+                document.querySelector('.loading-subtext').innerHTML = `Verifique se os arquivos GeoJSON estão na pasta <strong>./data/</strong>. Detalhes: ${err.message}`;
+            }
+        }
+
+        // Setup Layer toggles between Sidebar controls and Leaflet
+        function setupLayerToggles() {
+            // Checkbox 1: Malha Municipal
+            checkMalha.addEventListener('change', () => {
+                if (checkMalha.checked) {
+                    map.addLayer(areaImovelLayer);
+                } else {
+                    map.removeLayer(areaImovelLayer);
+                }
+            });
+
+            // Checkbox 2: Drenagem
+            checkDrenagem.addEventListener('change', () => {
+                if (checkDrenagem.checked) {
+                    map.addLayer(hidrografiaMunLayer);
+                } else {
+                    map.removeLayer(hidrografiaMunLayer);
+                }
+            });
+
+            // Checkbox 3: Buffer
+            checkBuffer.addEventListener('change', () => {
+                if (checkBuffer.checked) {
+                    map.addLayer(hidrografiaAreaLayer);
+                } else {
+                    map.removeLayer(hidrografiaAreaLayer);
+                }
+            });
+
+            // Sync backward: If user toggles layer in L.control.layers, update sidebar checkbox
+            map.on('layeradd', (e) => {
+                if (e.layer === areaImovelLayer) checkMalha.checked = true;
+                if (e.layer === hidrografiaMunLayer) checkDrenagem.checked = true;
+                if (e.layer === hidrografiaAreaLayer) checkBuffer.checked = true;
+            });
+
+            map.on('layerremove', (e) => {
+                if (e.layer === areaImovelLayer) checkMalha.checked = false;
+                if (e.layer === hidrografiaMunLayer) checkDrenagem.checked = false;
+                if (e.layer === hidrografiaAreaLayer) checkBuffer.checked = false;
+            });
+        }
+
+        // Load map on page load
+        window.addEventListener('load', initMap);
+    </script>
+</body>
+</html>
