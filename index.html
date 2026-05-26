@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WebGIS Ambiental - Município de Bonópolis</title>
+    <title>WebGIS Ambiental - Município de Anápolis</title>
     
     <!-- Google Fonts: Outfit & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
     
     <style>
-        /* Modern CSS Reset & Custom CSS variables */
+        /* Modern CSS variables and reset */
         :root {
             --bg-dark: #0a0f1d;
             --bg-card: rgba(15, 23, 42, 0.75);
@@ -47,14 +47,14 @@
             color: var(--text-main);
         }
 
-        /* Fullscreen Map styling */
+        /* Fullscreen Map container */
         #map {
             height: 100vh;
             width: 100vw;
             z-index: 1;
         }
 
-        /* Glassmorphism Sidebar */
+        /* Glassmorphism Sidebar styling */
         .sidebar {
             position: absolute;
             top: 20px;
@@ -67,10 +67,10 @@
             border: 1px solid var(--border-glow);
             border-radius: 16px;
             z-index: 1000;
-            padding: 24px;
+            padding: 16px;
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 10px;
             box-shadow: var(--shadow-premium);
             transition: var(--transition-smooth);
             pointer-events: auto;
@@ -81,42 +81,48 @@
             align-items: center;
             gap: 12px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            padding-bottom: 16px;
+            padding-bottom: 10px;
         }
 
-        .sidebar-header i {
-            font-size: 24px;
-            color: var(--primary);
-            filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.5));
+        .sidebar-header img {
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            border: 1px solid var(--border-glow);
+            object-fit: cover;
+            filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.3));
         }
 
         .sidebar-title h1 {
             font-family: 'Outfit', sans-serif;
-            font-size: 20px;
+            font-size: 14px;
             font-weight: 700;
-            letter-spacing: -0.5px;
+            line-height: 1.25;
+            letter-spacing: -0.3px;
             background: linear-gradient(135deg, #fff 30%, var(--primary) 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
         .sidebar-title p {
-            font-size: 11px;
+            font-size: 9px;
             color: var(--text-muted);
             text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-top: 2px;
+            letter-spacing: 0.5px;
+            margin-top: 3px;
+            font-weight: 600;
+            line-height: 1.2;
         }
 
-        /* Collapsible Section styles */
+        /* Collapsible themed Section Cards */
         .section-card {
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid rgba(255, 255, 255, 0.05);
             border-radius: 12px;
-            padding: 16px;
+            padding: 8px 10px;
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 6px;
             transition: var(--transition-smooth);
         }
 
@@ -127,7 +133,7 @@
 
         .section-title {
             font-family: 'Outfit', sans-serif;
-            font-size: 14px;
+            font-size: 10.5px;
             font-weight: 600;
             color: var(--primary);
             text-transform: uppercase;
@@ -137,12 +143,12 @@
             align-items: center;
         }
 
-        /* Custom layer switcher list in Sidebar */
+        /* Quick-select layers list */
         .layer-list {
             list-style: none;
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 5px;
         }
 
         .layer-item {
@@ -150,7 +156,7 @@
             align-items: center;
             justify-content: space-between;
             background: rgba(0, 0, 0, 0.2);
-            padding: 10px 14px;
+            padding: 5px 8px;
             border-radius: 8px;
             border: 1px solid rgba(255, 255, 255, 0.03);
             transition: var(--transition-smooth);
@@ -164,28 +170,34 @@
         .layer-info {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
+            max-width: 80%;
         }
 
         .layer-color-indicator {
-            width: 14px;
-            height: 14px;
-            border-radius: 4px;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            flex-shrink: 0;
             display: inline-block;
         }
 
         .layer-name {
-            font-size: 13px;
+            font-size: 11px;
             font-weight: 500;
             color: var(--text-main);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
-        /* Toggle switch style */
+        /* Toggle switches */
         .switch {
             position: relative;
             display: inline-block;
-            width: 36px;
-            height: 20px;
+            width: 28px;
+            height: 15px;
+            flex-shrink: 0;
         }
 
         .switch input {
@@ -202,36 +214,36 @@
             right: 0;
             bottom: 0;
             background-color: #334155;
-            transition: .4s;
-            border-radius: 20px;
+            transition: .3s;
+            border-radius: 15px;
         }
 
         .slider:before {
             position: absolute;
             content: "";
-            height: 14px;
-            width: 14px;
+            height: 9px;
+            width: 9px;
             left: 3px;
             bottom: 3px;
             background-color: white;
-            transition: .4s;
+            transition: .3s;
             border-radius: 50%;
         }
 
         input:checked + .slider {
             background-color: var(--primary);
-            box-shadow: 0 0 8px var(--primary);
+            box-shadow: 0 0 6px var(--primary);
         }
 
         input:checked + .slider:before {
-            transform: translateX(16px);
+            transform: translateX(13px);
         }
 
         /* Info Panel Attributes display */
         .info-panel {
             flex-grow: 1;
             overflow-y: auto;
-            max-height: 250px;
+            max-height: 90px;
             padding-right: 4px;
         }
 
@@ -240,29 +252,29 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 30px 10px;
+            padding: 12px 10px;
             color: var(--text-muted);
             text-align: center;
-            font-size: 13px;
-            gap: 8px;
+            font-size: 10.5px;
+            gap: 4px;
             border: 1px dashed rgba(255, 255, 255, 0.1);
             border-radius: 8px;
         }
 
         .info-placeholder i {
-            font-size: 24px;
-            margin-bottom: 4px;
+            font-size: 16px;
+            margin-bottom: 1px;
         }
 
         .attributes-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 12px;
+            font-size: 10px;
             color: var(--text-main);
         }
 
         .attributes-table th, .attributes-table td {
-            padding: 8px 10px;
+            padding: 4px 5px;
             text-align: left;
             border-bottom: 1px solid rgba(255, 255, 255, 0.05);
         }
@@ -277,23 +289,98 @@
             background-color: rgba(255, 255, 255, 0.02);
         }
 
-        /* Scrollbar styling */
+        /* Metadata info styling (Legenda inferior) */
+        .legend-content {
+            font-size: 10px;
+            color: var(--text-muted);
+            line-height: 1.4;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .legend-content span {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            padding-bottom: 3px;
+        }
+
+        .legend-content span:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .legend-content strong {
+            color: var(--text-main);
+        }
+
+        /* Floating Interactive Map Legend Widget */
+        .map-legend {
+            position: absolute;
+            bottom: 75px;
+            left: 420px;
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glow);
+            border-radius: 12px;
+            padding: 10px 14px;
+            z-index: 1000;
+            box-shadow: var(--shadow-premium);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            width: 240px;
+            pointer-events: auto;
+            transition: var(--transition-smooth);
+        }
+
+        .legend-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 10.5px;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 4px;
+            margin-bottom: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 10.5px;
+            color: var(--text-main);
+            transition: var(--transition-smooth);
+        }
+
+        .legend-item.inactive {
+            opacity: 0.25;
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        /* Custom Scrollbar */
         ::-webkit-scrollbar {
-            width: 6px;
+            width: 4px;
         }
         ::-webkit-scrollbar-track {
             background: rgba(255, 255, 255, 0.02);
-            border-radius: 3px;
+            border-radius: 2px;
         }
         ::-webkit-scrollbar-thumb {
             background: rgba(255, 255, 255, 0.15);
-            border-radius: 3px;
+            border-radius: 2px;
         }
         ::-webkit-scrollbar-thumb:hover {
             background: var(--primary);
         }
 
-        /* Floating buttons & overlays */
+        /* Floating Nav Buttons panel */
         .floating-controls {
             position: absolute;
             bottom: 24px;
@@ -310,10 +397,10 @@
             -webkit-backdrop-filter: blur(12px);
             border: 1px solid var(--border-glow);
             color: var(--text-main);
-            padding: 12px 18px;
+            padding: 10px 16px;
             border-radius: 10px;
             font-family: 'Outfit', sans-serif;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 600;
             cursor: pointer;
             box-shadow: var(--shadow-premium);
@@ -325,7 +412,7 @@
 
         .premium-btn:hover {
             border-color: var(--primary);
-            box-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
             transform: translateY(-2px);
         }
 
@@ -333,7 +420,7 @@
             color: var(--primary);
         }
 
-        /* Loading overlay overlay styling */
+        /* Loader Overlay */
         .loading-overlay {
             position: absolute;
             top: 0;
@@ -351,13 +438,13 @@
         }
 
         .spinner {
-            width: 60px;
-            height: 60px;
-            border: 4px solid rgba(56, 189, 248, 0.1);
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(56, 189, 248, 0.1);
             border-left-color: var(--primary);
             border-radius: 50%;
             animation: spin 1s linear infinite;
-            filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.4));
+            filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.4));
         }
 
         .loading-text {
@@ -368,8 +455,10 @@
         }
 
         .loading-subtext {
-            font-size: 13px;
+            font-size: 12px;
             color: var(--text-muted);
+            text-align: center;
+            max-width: 80%;
         }
 
         @keyframes spin {
@@ -377,7 +466,7 @@
             100% { transform: rotate(360deg); }
         }
 
-        /* Coordinates display overlay */
+        /* Mouse Tracking HUD panel */
         .coords-display {
             position: absolute;
             bottom: 24px;
@@ -400,7 +489,7 @@
             color: var(--primary);
         }
 
-        /* Customize Leaflet default controls to fit our theme */
+        /* Leaflet custom overrides */
         .leaflet-bar {
             border: 1px solid var(--border-glow) !important;
             border-radius: 10px !important;
@@ -430,13 +519,30 @@
             color: var(--primary) !important;
         }
 
-        /* Leaflet popups styling */
+        /* Custom Leaflet expanded layer control */
+        .leaflet-control-layers {
+            background: var(--bg-card) !important;
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-glow) !important;
+            border-radius: 12px !important;
+            box-shadow: var(--shadow-premium) !important;
+            color: var(--text-main) !important;
+            font-family: 'Inter', sans-serif !important;
+            font-size: 12px !important;
+            padding: 10px 14px !important;
+        }
+
+        .leaflet-control-layers-expanded {
+            width: 200px !important;
+        }
+
+        /* Beautiful Popup layouts */
         .leaflet-popup-content-wrapper {
             background: var(--bg-dark) !important;
             border: 1px solid var(--border-glow) !important;
             color: var(--text-main) !important;
             border-radius: 12px !important;
-            padding: 6px !important;
+            padding: 4px !important;
             box-shadow: var(--shadow-premium) !important;
             backdrop-filter: blur(12px);
         }
@@ -461,7 +567,7 @@
         }
 
         .popup-table-container {
-            max-height: 200px;
+            max-height: 160px;
             overflow-y: auto;
             font-size: 11px;
         }
@@ -472,7 +578,7 @@
         }
 
         .popup-table td {
-            padding: 5px 8px;
+            padding: 4px 6px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.03);
             vertical-align: top;
         }
@@ -488,17 +594,16 @@
             word-break: break-all;
         }
 
-        /* Toast notification toast style */
+        /* Toast Notifications */
         .toast-notification {
             position: absolute;
             top: 20px;
             right: 20px;
             background: rgba(15, 23, 42, 0.9);
             backdrop-filter: blur(12px);
-            border-left: 4px solid var(--primary);
             border: 1px solid var(--border-glow);
-            border-left-width: 4px;
-            padding: 16px 20px;
+            border-left: 4px solid var(--primary);
+            padding: 14px 18px;
             border-radius: 8px;
             z-index: 9999;
             box-shadow: var(--shadow-premium);
@@ -515,18 +620,18 @@
 
         .toast-content h4 {
             font-family: 'Outfit', sans-serif;
-            font-size: 14px;
+            font-size: 11px;
             font-weight: 600;
             color: var(--text-main);
         }
 
         .toast-content p {
-            font-size: 12px;
+            font-size: 11px;
             color: var(--text-muted);
             margin-top: 2px;
         }
 
-        /* Responsive design for tablets and mobile */
+        /* Responsive UI */
         @media (max-width: 768px) {
             .sidebar {
                 width: calc(100vw - 40px);
@@ -547,46 +652,77 @@
 </head>
 <body>
 
-    <!-- Loading Overlay -->
+    <!-- Loading Screen overlay -->
     <div class="loading-overlay" id="loadingOverlay">
         <div class="spinner"></div>
-        <div class="loading-text">Carregando Ambiente WebGIS</div>
-        <div class="loading-subtext" id="loadingStatus">Inicializando serviços de mapa...</div>
+        <div class="loading-text">Inicializando WebGIS Anápolis</div>
+        <div class="loading-subtext" id="loadingStatus">Carregando dados cartográficos e preparando interface...</div>
     </div>
 
-    <!-- Toast Notification -->
+    <!-- Active Success Toast -->
     <div class="toast-notification" id="toastNotification">
-        <i class="fa-solid fa-circle-check" style="color: var(--primary); font-size: 20px;"></i>
+        <i class="fa-solid fa-circle-check" style="color: var(--primary); font-size: 18px;"></i>
         <div class="toast-content">
-            <h4>Dados Ambientais Carregados</h4>
-            <p>Os arquivos GeoJSON de Bonópolis foram importados com sucesso.</p>
+            <h4>Camadas Carregadas</h4>
+            <p>Dados de Anápolis importados com sucesso.</p>
         </div>
     </div>
 
-    <!-- Map container -->
+    <!-- Map DOM element -->
     <div id="map"></div>
 
-    <!-- Glassmorphism Sidebar Controls -->
+    <!-- Floating Interactive Thematic Map Legend Widget (Visível diretamente na tela) -->
+    <div class="map-legend" id="mapLegend">
+        <div class="legend-title">
+            <span>Legenda Temática</span>
+            <i class="fa-solid fa-map-signs"></i>
+        </div>
+        <div class="legend-item" id="legLimite">
+            <span class="layer-color-indicator" style="border: 2px dashed #475569; background: transparent;"></span>
+            <span>Limite Municipal</span>
+        </div>
+        <div class="legend-item" id="legHidrografia">
+            <span class="layer-color-indicator" style="background-color: #0D47A1;"></span>
+            <span>Hidrografia</span>
+        </div>
+        <div class="legend-item" id="legApp">
+            <span class="layer-color-indicator" style="background-color: rgba(144, 202, 249, 0.6); border: 1px solid rgba(56, 189, 248, 0.2);"></span>
+            <span>Área de Preservação (APP)</span>
+        </div>
+        <div class="legend-item" id="legViario">
+            <span class="layer-color-indicator" style="background-color: #64748b;"></span>
+            <span>Sistema Viário</span>
+        </div>
+        <div class="legend-item" id="legViarioPrincipal">
+            <span class="layer-color-indicator" style="background-color: #f97316;"></span>
+            <span>Viário Principal</span>
+        </div>
+        <div class="legend-item" id="legSupressao">
+            <span class="layer-color-indicator" style="background-color: rgba(239, 68, 68, 0.6); border: 1px solid rgba(220, 38, 38, 0.5);"></span>
+            <span>Supressão Crítica APP</span>
+        </div>
+    </div>
+
+    <!-- Glassmorphic Sidebar panel -->
     <div class="sidebar">
         <div class="sidebar-header">
-            <i class="fa-solid fa-map-location-dot"></i>
+            <img src="./logo.jpg" alt="Logo Stenio Simiema" onerror="this.src='https://img.icons8.com/color/96/000000/geographic-case.png';">
             <div class="sidebar-title">
-                <h1>WebGIS Ambiental</h1>
-                <p>Análise Territorial de Bonópolis</p>
+                <h1>ANÁLISE DE PROJETO GEOPROCESSAMENTO</h1>
+                <p>Município de Anápolis — Estado de Goiás</p>
             </div>
         </div>
 
-        <!-- Base Layers Control Card -->
+        <!-- Basemaps Selection Card -->
         <div class="section-card">
             <div class="section-title">
                 <span>Mapa de Fundo</span>
                 <i class="fa-solid fa-layer-group"></i>
             </div>
-            <!-- Beautiful quick-select custom layer items -->
             <ul class="layer-list">
                 <li class="layer-item">
                     <div class="layer-info">
-                        <i class="fa-solid fa-map" style="color: var(--primary);"></i>
+                        <i class="fa-solid fa-map" style="color: var(--primary); font-size: 12px;"></i>
                         <span class="layer-name">OpenStreetMap</span>
                     </div>
                     <label class="switch">
@@ -596,7 +732,7 @@
                 </li>
                 <li class="layer-item">
                     <div class="layer-info">
-                        <i class="fa-solid fa-satellite" style="color: var(--accent);"></i>
+                        <i class="fa-solid fa-satellite" style="color: var(--accent); font-size: 12px;"></i>
                         <span class="layer-name">Esri Satellite</span>
                     </div>
                     <label class="switch">
@@ -604,50 +740,90 @@
                         <span class="slider"></span>
                     </label>
                 </li>
+                <li class="layer-item">
+                    <div class="layer-info">
+                        <i class="fa-solid fa-eye-slash" style="color: var(--text-muted); font-size: 12px;"></i>
+                        <span class="layer-name">Sem Mapa de Fundo</span>
+                    </div>
+                    <label class="switch">
+                        <input type="radio" name="basemap" id="btnNoBasemap">
+                        <span class="slider"></span>
+                    </label>
+                </li>
             </ul>
         </div>
 
-        <!-- GeoJSON Layers Switchers Card -->
-        <div class="section-card">
-            <div class="section-title">
+        <!-- Themes and Layers checkboxes Card -->
+        <div class="section-card" style="max-height: 200px; overflow-y: auto;">
+            <div class="section-title" style="position: sticky; top: 0; background: inherit; padding-bottom: 6px; z-index: 10;">
                 <span>Camadas Temáticas</span>
                 <i class="fa-solid fa-sliders"></i>
             </div>
-            <ul class="layer-list">
+            <ul class="layer-list" style="margin-top: 4px;">
                 <li class="layer-item">
                     <div class="layer-info">
-                        <span class="layer-color-indicator" style="border: 2px dashed #333333; background: transparent;"></span>
-                        <span class="layer-name">Malha Municipal (Imóvel)</span>
+                        <span class="layer-color-indicator" style="border: 2px dashed #475569; background: transparent;"></span>
+                        <span class="layer-name" title="Limite Municipal de Anápolis">Limite Municipal</span>
                     </div>
                     <label class="switch">
-                        <input type="checkbox" id="checkMalha" checked>
+                        <input type="checkbox" id="checkLimite" checked>
                         <span class="slider"></span>
                     </label>
                 </li>
                 <li class="layer-item">
                     <div class="layer-info">
                         <span class="layer-color-indicator" style="background-color: #0D47A1;"></span>
-                        <span class="layer-name">Drenagem (Rios)</span>
+                        <span class="layer-name" title="Rede de Drenagem e Hidrografia">Hidrografia</span>
                     </div>
                     <label class="switch">
-                        <input type="checkbox" id="checkDrenagem" checked>
+                        <input type="checkbox" id="checkHidrografia" checked>
                         <span class="slider"></span>
                     </label>
                 </li>
                 <li class="layer-item">
                     <div class="layer-info">
-                        <span class="layer-color-indicator" style="background-color: rgba(144, 202, 249, 0.6); border: 1px solid rgba(56, 189, 248, 0.4);"></span>
-                        <span class="layer-name">Buffer (Área Geoportal)</span>
+                        <span class="layer-color-indicator" style="background-color: rgba(144, 202, 249, 0.6); border: 1px solid rgba(56, 189, 248, 0.2);"></span>
+                        <span class="layer-name" title="Área de Preservação Permanente (APP) LC 128/131 2006">Área de Preservação (APP)</span>
                     </div>
                     <label class="switch">
-                        <input type="checkbox" id="checkBuffer" checked>
+                        <input type="checkbox" id="checkAppMunicipal" checked>
+                        <span class="slider"></span>
+                    </label>
+                </li>
+                <li class="layer-item">
+                    <div class="layer-info">
+                        <span class="layer-color-indicator" style="background-color: #64748b;"></span>
+                        <span class="layer-name" title="Rede Viária Secundária e Geral">Sistema Viário</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="checkViario" checked>
+                        <span class="slider"></span>
+                    </label>
+                </li>
+                <li class="layer-item">
+                    <div class="layer-info">
+                        <span class="layer-color-indicator" style="background-color: #f97316;"></span>
+                        <span class="layer-name" title="Eixos Viários Principais do Município">Sistema Viário Principal</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="checkViarioPrincipal" checked>
+                        <span class="slider"></span>
+                    </label>
+                </li>
+                <li class="layer-item">
+                    <div class="layer-info">
+                        <span class="layer-color-indicator" style="background-color: rgba(239, 68, 68, 0.6); border: 1px solid rgba(220, 38, 38, 0.5);"></span>
+                        <span class="layer-name" title="Áreas de Supressão Crítica de Vegetação em APP">Supressão Crítica APP</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="checkSupressao" checked>
                         <span class="slider"></span>
                     </label>
                 </li>
             </ul>
         </div>
 
-        <!-- Selected Feature Attributes Info Panel Card -->
+        <!-- Selected Element Attributes inspector table -->
         <div class="section-card" style="flex-grow: 1; display: flex; flex-direction: column;">
             <div class="section-title">
                 <span>Tabela de Atributos</span>
@@ -656,32 +832,44 @@
             <div class="info-panel" id="infoPanel">
                 <div class="info-placeholder">
                     <i class="fa-solid fa-mouse-pointer"></i>
-                    <span>Clique em um polígono ou linha do mapa para inspecionar seus atributos espaciais.</span>
+                    <span>Clique em qualquer feição no mapa para inspecionar seus atributos espaciais.</span>
                 </div>
+            </div>
+        </div>
+
+        <!-- Legenda e Informações do Projeto Card (Posicionado abaixo na barra lateral) -->
+        <div class="section-card">
+            <div class="section-title">
+                <span>Metadados do Projeto</span>
+                <i class="fa-solid fa-book-bookmark"></i>
+            </div>
+            <div class="legend-content">
+                <span><strong>Elaborado por:</strong> Stenio Simiema — Inteligência Jurídica Geoespacial</span>
+                <span><strong>Projeto:</strong> Estudos OSM Anápolis GO</span>
+                <span><strong>Município:</strong> Anápolis, Estado de Goiás</span>
+                <span><strong>Elaborado com:</strong> QGIS 3.44 + Python</span>
+                <span><strong>Dados:</strong> OpenStreetMap</span>
+                <span><strong>Base Legal:</strong> LC 128/2006 e LC 131/2006 — Município de Anápolis</span>
             </div>
         </div>
     </div>
 
-    <!-- Bounding Coordinates display overlay -->
+    <!-- Mouse Tracking HUD panel -->
     <div class="coords-display" id="coordsDisplay">
-        <span><i class="fa-solid fa-location-crosshairs"></i> Lat: <strong id="latVal">-13.668</strong></span>
-        <span>Lon: <strong id="lonVal">-49.670</strong></span>
-        <span>Zoom: <strong id="zoomVal">10</strong></span>
+        <span><i class="fa-solid fa-location-crosshairs"></i> Lat: <strong id="latVal">-16.326</strong></span>
+        <span>Lon: <strong id="lonVal">-48.953</strong></span>
+        <span>Zoom: <strong id="zoomVal">12</strong></span>
     </div>
 
-    <!-- Floating Buttons panel -->
+    <!-- Bounding View buttons panel -->
     <div class="floating-controls">
-        <button class="premium-btn" id="btnFitData" title="Focar nos dados de Goiás (Bonópolis)">
+        <button class="premium-btn" id="btnFitData" title="Focar nas feições de Anápolis (Goiás)">
             <i class="fa-solid fa-compress"></i>
-            <span>Ir para Bonópolis</span>
-        </button>
-        <button class="premium-btn" id="btnFitAriquemes" title="Focar em Ariquemes (Rondônia)">
-            <i class="fa-solid fa-location-arrow"></i>
-            <span>Ir para Ariquemes</span>
+            <span>Enquadrar Anápolis</span>
         </button>
     </div>
 
-    <!-- Leaflet JS CDN -->
+    <!-- Leaflet JS CDN script -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     
     <script>
@@ -697,57 +885,99 @@
         
         const btnOsm = document.getElementById('btnOsm');
         const btnEsri = document.getElementById('btnEsri');
+        const btnNoBasemap = document.getElementById('btnNoBasemap');
         
-        const checkMalha = document.getElementById('checkMalha');
-        const checkDrenagem = document.getElementById('checkDrenagem');
-        const checkBuffer = document.getElementById('checkBuffer');
+        const checkLimite = document.getElementById('checkLimite');
+        const checkHidrografia = document.getElementById('checkHidrografia');
+        const checkAppMunicipal = document.getElementById('checkAppMunicipal');
+        const checkViario = document.getElementById('checkViario');
+        const checkViarioPrincipal = document.getElementById('checkViarioPrincipal');
+        const checkSupressao = document.getElementById('checkSupressao');
         
         const btnFitData = document.getElementById('btnFitData');
-        const btnFitAriquemes = document.getElementById('btnFitAriquemes');
 
-        // Bounding Coordinates for initial center views
-        const ARIQUEMES_COORDS = [-9.9133, -63.0408];
-        const BONOPOLIS_COORDS = [-13.63, -49.80];
+        // Bounding Coordinates for initial center views (Anápolis, GO)
+        const ANAPOLIS_COORDS = [-16.3261, -48.9530];
 
-        // Layer References
+        // Layer references
         let map;
-        let areaImovelLayer, hidrografiaMunLayer, hidrografiaAreaLayer;
         let layerControl;
+        let layers = {};
+        const noBasemapLayer = L.layerGroup(); // Empty layer group for "No Basemap" option
+
+        // Unique Leaflet styles for each theme
+        const styles = {
+            limite: {
+                color: '#475569',         // Cinza escuro
+                weight: 2,
+                dashArray: '6, 6',         // Tracejado
+                fillColor: 'transparent',
+                fillOpacity: 0
+            },
+            hidrografia: {
+                color: '#0D47A1',         // Azul escuro
+                weight: 2,
+                opacity: 0.95
+            },
+            app_municipal: {
+                fillColor: '#90CAF9',     // Azul claro
+                fillOpacity: 0.4,          // 40% opacidade
+                color: 'transparent',
+                weight: 0
+            },
+            viario: {
+                color: '#64748b',         // Slate cinza
+                weight: 1,
+                opacity: 0.6
+            },
+            viario_principal: {
+                color: '#f97316',         // Laranja vibrante
+                weight: 2.5,
+                opacity: 0.9
+            },
+            supressao: {
+                fillColor: '#ef4444',     // Crimson
+                fillOpacity: 0.45,
+                color: '#dc2626',
+                weight: 1,
+                opacity: 0.7
+            }
+        };
 
         // Initialize Map
         function initMap() {
-            // Set initial map view as requested to Rondônia/Ariquemes coordinates
+            // Set initial map view focused on Anápolis, Goiás
             map = L.map('map', {
                 zoomControl: true,
-                center: ARIQUEMES_COORDS,
-                zoom: 11,
-                // Avoid plain default buttons style
+                center: ANAPOLIS_COORDS,
+                zoom: 12,
                 zoomAnimation: true,
                 fadeAnimation: true
             });
 
-            // Adjust Zoom Control position
+            // Adjust standard Leaflet Zoom Control position
             map.zoomControl.setPosition('bottomright');
 
-            // Define Basemaps
+            // Define Base Maps
             const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19,
-                attribution: '© OpenStreetMap contributors'
+                attribution: '© OpenStreetMap contributors | Projeto: Estudos OSM Anápolis GO'
             });
 
             const esri = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
                 maxZoom: 18,
-                attribution: 'Tiles © Esri — Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+                attribution: 'Tiles © Esri — Source: Esri, USDA, USGS | Projeto: Estudos OSM Anápolis GO'
             });
 
-            // Add default basemap
+            // Add standard basemap on load
             osm.addTo(map);
 
-            // Handle Basemap Toggles in Sidebar (Sync with input choices)
+            // Bind Basemaps quick selection
             btnOsm.addEventListener('change', () => {
                 if (btnOsm.checked) {
                     map.addLayer(osm);
                     map.removeLayer(esri);
+                    map.removeLayer(noBasemapLayer);
                 }
             });
 
@@ -755,10 +985,19 @@
                 if (btnEsri.checked) {
                     map.addLayer(esri);
                     map.removeLayer(osm);
+                    map.removeLayer(noBasemapLayer);
                 }
             });
 
-            // Track Mouse coordinates and update floating coordinates display
+            btnNoBasemap.addEventListener('change', () => {
+                if (btnNoBasemap.checked) {
+                    map.addLayer(noBasemapLayer);
+                    map.removeLayer(osm);
+                    map.removeLayer(esri);
+                }
+            });
+
+            // Track cursor movement coordinates and zoom
             map.on('mousemove', (e) => {
                 latVal.textContent = e.latlng.lat.toFixed(6);
                 lonVal.textContent = e.latlng.lng.toFixed(6);
@@ -768,29 +1007,36 @@
                 zoomVal.textContent = map.getZoom();
             });
 
-            // Initialize Bounding Box zoom trigger buttons
-            btnFitAriquemes.addEventListener('click', () => {
-                map.flyTo(ARIQUEMES_COORDS, 11, { duration: 1.5 });
-            });
-
+            // Bind Bounding Flight button
             btnFitData.addEventListener('click', () => {
-                // Fly directly to loaded data boundaries
-                if (areaImovelLayer && map.hasLayer(areaImovelLayer)) {
-                    map.fitBounds(areaImovelLayer.getBounds(), { padding: [50, 50], animate: true, duration: 1.5 });
+                // Focus on loaded GeoJSON bounding box dynamically
+                const activeLayers = Object.values(layers).filter(l => map.hasLayer(l));
+                if (activeLayers.length > 0) {
+                    const bounds = L.latLngBounds();
+                    activeLayers.forEach(layer => {
+                        if (typeof layer.getBounds === 'function') {
+                            bounds.extend(layer.getBounds());
+                        }
+                    });
+                    if (bounds.isValid()) {
+                        map.fitBounds(bounds, { padding: [50, 50], animate: true, duration: 1.5 });
+                    }
+                } else if (layers.limite) {
+                    map.fitBounds(layers.limite.getBounds(), { padding: [50, 50], animate: true, duration: 1.5 });
                 } else {
-                    map.flyTo(BONOPOLIS_COORDS, 11, { duration: 1.5 });
+                    map.flyTo(ANAPOLIS_COORDS, 12, { duration: 1.5 });
                 }
             });
 
-            // Load GeoJSON Data
+            // Load All 6 GeoJSON layers
             loadAllGeoJSONLayers(osm, esri);
         }
 
-        // Shared Feature Interaction Function
+        // Shared onEachFeature inspector builder
         function onEachFeatureGeneric(feature, layer, layerName) {
-            // Build visual popup with properties
             if (feature.properties) {
-                let popupHtml = `<div class="popup-header"><i class="fa-solid fa-vector-square"></i> Atributos (${layerName})</div>`;
+                // Build a clean, styled popup list
+                let popupHtml = `<div class="popup-header"><i class="fa-solid fa-square-poll-horizontal"></i> Atributos (${layerName})</div>`;
                 popupHtml += `<div class="popup-table-container"><table class="popup-table">`;
                 
                 for (const key in feature.properties) {
@@ -806,25 +1052,24 @@
                 popupHtml += `</table></div>`;
                 
                 layer.bindPopup(popupHtml, {
-                    maxWidth: 320,
-                    minWidth: 260
+                    maxWidth: 300,
+                    minWidth: 240
                 });
             }
 
-            // Sync with sidebar info table when clicking feature
+            // Sync with sidebar attributes table on click
             layer.on('click', (e) => {
-                // Focus slightly on clicked element
                 L.DomEvent.stopPropagation(e);
                 showAttributesInSidebar(feature.properties, layerName);
             });
         }
 
-        // Show Attributes on Sidebar info panel
+        // Build key-value inspector display inside sidebar
         function showAttributesInSidebar(properties, layerName) {
             if (!properties || Object.keys(properties).length === 0) return;
 
             let sidebarHtml = `
-                <div style="margin-bottom: 12px; font-weight: 600; color: var(--primary); font-size: 13px; display: flex; align-items: center; gap: 6px;">
+                <div style="margin-bottom: 10px; font-weight: 600; color: var(--primary); font-size: 12px; display: flex; align-items: center; gap: 6px;">
                     <i class="fa-solid fa-file-invoice"></i> Camada: ${layerName}
                 </div>
                 <table class="attributes-table">`;
@@ -844,150 +1089,207 @@
             infoPanel.innerHTML = sidebarHtml;
         }
 
-        // Styles Definitions matching user requirements
-        const styles = {
-            malha: {
-                color: '#333333',         // Cinza escuro contorno
-                weight: 2,                 // Espessura da linha
-                dashArray: '6, 6',         // Linha tracejada
-                fillColor: 'transparent',  // Preenchimento transparente
-                fillOpacity: 0             // Totalmente transparente
-            },
-            drenagem: {
-                color: '#0D47A1',         // Azul escuro contínuo
-                weight: 2,                 // Espessura 2px
-                opacity: 0.95
-            },
-            buffer: {
-                fillColor: '#90CAF9',     // Azul claro
-                fillOpacity: 0.4,          // Opacidade de 40%
-                color: 'transparent',      // Sem contorno
-                weight: 0
-            }
-        };
+        // Sync visual items on the screen legend when layers are added or removed
+        function syncLegendItems() {
+            const syncItem = (layer, elementId) => {
+                const el = document.getElementById(elementId);
+                if (!el) return;
+                if (map && layer && map.hasLayer(layer)) {
+                    el.classList.remove('inactive');
+                } else {
+                    el.classList.add('inactive');
+                }
+            };
 
-        // Asynchronous loading of all three GeoJSON layers using fetch API
+            syncItem(layers.limite, 'legLimite');
+            syncItem(layers.hidrografia, 'legHidrografia');
+            syncItem(layers.app_municipal, 'legApp');
+            syncItem(layers.viario, 'legViario');
+            syncItem(layers.viario_principal, 'legViarioPrincipal');
+            syncItem(layers.supressao, 'legSupressao');
+        }
+
+        // Asynchronous layer loader utilizing fetch
         async function loadAllGeoJSONLayers(osm, esri) {
             try {
-                // 1. Load Area Imóvel (Malha Municipal)
-                loadingStatus.textContent = 'Carregando Malha Municipal (Goiás/Bonópolis)...';
-                const resMalha = await fetch('./data/AREA_IMOVEL_Municipio_Bonopolis.geojson');
-                if (!resMalha.ok) throw new Error('Não foi possível ler AREA_IMOVEL_Municipio_Bonopolis.geojson');
-                const malhaGeojson = await resMalha.json();
-
-                areaImovelLayer = L.geoJSON(malhaGeojson, {
-                    style: styles.malha,
-                    onEachFeature: (feature, layer) => onEachFeatureGeneric(feature, layer, 'Malha Municipal')
+                // 1. Limite Municipal
+                loadingStatus.textContent = 'Carregando Limite Municipal...';
+                const resLimite = await fetch('./data/limite_municipal_anapolis.geojson');
+                if (!resLimite.ok) throw new Error('Falha ao carregar limite_municipal_anapolis.geojson');
+                const geoLimite = await resLimite.json();
+                layers.limite = L.geoJSON(geoLimite, {
+                    style: styles.limite,
+                    onEachFeature: (f, l) => onEachFeatureGeneric(f, l, 'Limite Municipal')
                 }).addTo(map);
 
-                // 2. Load Drenagem (Hidrografia)
-                loadingStatus.textContent = 'Carregando Linhas de Drenagem...';
-                const resDrenagem = await fetch('./data/Hidrografia_Municipio_Bonopolis.geojson');
-                if (!resDrenagem.ok) throw new Error('Não foi possível ler Hidrografia_Municipio_Bonopolis.geojson');
-                const drenagemGeojson = await resDrenagem.json();
-
-                hidrografiaMunLayer = L.geoJSON(drenagemGeojson, {
-                    style: styles.drenagem,
-                    onEachFeature: (feature, layer) => onEachFeatureGeneric(feature, layer, 'Drenagem')
+                // 2. Hidrografia
+                loadingStatus.textContent = 'Carregando Linhas Hidrográficas...';
+                const resHydro = await fetch('./data/hidrografia.geojson');
+                if (!resHydro.ok) throw new Error('Falha ao carregar hidrografia.geojson');
+                const geoHydro = await resHydro.json();
+                layers.hidrografia = L.geoJSON(geoHydro, {
+                    style: styles.hidrografia,
+                    onEachFeature: (f, l) => onEachFeatureGeneric(f, l, 'Hidrografia')
                 }).addTo(map);
 
-                // 3. Load Buffer Geoportal (Hidrografia Area)
-                loadingStatus.textContent = 'Carregando Áreas de Buffer Geoportal...';
-                const resBuffer = await fetch('./data/Hidrografia_Area_Geoportal.geojson');
-                if (!resBuffer.ok) throw new Error('Não foi possível ler Hidrografia_Area_Geoportal.geojson');
-                const bufferGeojson = await resBuffer.json();
-
-                hidrografiaAreaLayer = L.geoJSON(bufferGeojson, {
-                    style: styles.buffer,
-                    onEachFeature: (feature, layer) => onEachFeatureGeneric(feature, layer, 'Buffer')
+                // 3. APP Municipal Area
+                loadingStatus.textContent = 'Carregando Áreas de Preservação Permanente (APP)...';
+                const resApp = await fetch('./data/app_municipal_lc128_131_2006.geojson');
+                if (!resApp.ok) throw new Error('Falha ao carregar app_municipal_lc128_131_2006.geojson');
+                const geoApp = await resApp.json();
+                layers.app_municipal = L.geoJSON(geoApp, {
+                    style: styles.app_municipal,
+                    onEachFeature: (f, l) => onEachFeatureGeneric(f, l, 'Área de Preservação')
                 }).addTo(map);
 
-                // Initialize L.control.layers at the top right as requested
+                // 4. Sistema Viário
+                loadingStatus.textContent = 'Carregando Sistema Viário Secundário...';
+                const resViario = await fetch('./data/sistema_viario.geojson');
+                if (!resViario.ok) throw new Error('Falha ao carregar sistema_viario.geojson');
+                const geoViario = await resViario.json();
+                layers.viario = L.geoJSON(geoViario, {
+                    style: styles.viario,
+                    onEachFeature: (f, l) => onEachFeatureGeneric(f, l, 'Sistema Viário')
+                }).addTo(map);
+
+                // 5. Sistema Viário Principal
+                loadingStatus.textContent = 'Carregando Eixos Viários Principais...';
+                const resViarioPrincipal = await fetch('./data/sistema_viario_principal.geojson');
+                if (!resViarioPrincipal.ok) throw new Error('Falha ao carregar sistema_viario_principal.geojson');
+                const geoViarioPrincipal = await resViarioPrincipal.json();
+                layers.viario_principal = L.geoJSON(geoViarioPrincipal, {
+                    style: styles.viario_principal,
+                    onEachFeature: (f, l) => onEachFeatureGeneric(f, l, 'Viário Principal')
+                }).addTo(map);
+
+                // 6. Supressão Crítica APP
+                loadingStatus.textContent = 'Carregando Polígonos de Supressão Crítica...';
+                const resSupressao = await fetch('./data/supressao_critica_app.geojson');
+                if (!resSupressao.ok) throw new Error('Falha ao carregar supressao_critica_app.geojson');
+                const geoSupressao = await resSupressao.json();
+                layers.supressao = L.geoJSON(geoSupressao, {
+                    style: styles.supressao,
+                    onEachFeature: (f, l) => onEachFeatureGeneric(f, l, 'Supressão Crítica')
+                }).addTo(map);
+
+                // Initialize standard Layer Control positioned at top right as requested
                 const baseMaps = {
                     "OpenStreetMap": osm,
-                    "Esri World Imagery": esri
+                    "Esri Satellite": esri,
+                    "Sem Mapa de Fundo": noBasemapLayer
                 };
 
                 const overlayMaps = {
-                    "Malha Municipal": areaImovelLayer,
-                    "Drenagem": hidrografiaMunLayer,
-                    "Buffer": hidrografiaAreaLayer
+                    "Limite Municipal": layers.limite,
+                    "Hidrografia": layers.hidrografia,
+                    "Área de Preservação (APP)": layers.app_municipal,
+                    "Sistema Viário": layers.viario,
+                    "Viário Principal": layers.viario_principal,
+                    "Supressão Crítica APP": layers.supressao
                 };
 
                 layerControl = L.control.layers(baseMaps, overlayMaps, {
                     position: 'topright',
-                    collapsed: false // Kept expanded for visual excellence
+                    collapsed: true
                 }).addTo(map);
 
-                // Sync custom Sidebar switches with map layers toggle
+                // Setup dual binding layer toggles (Sidebar switches <-> Map state)
                 setupLayerToggles();
 
-                // Successfully loaded all data, fade out loader
+                // Setup floating reactive screen legend state sync
+                syncLegendItems();
+
+                // Automatically fly map boundaries directly to Anápolis's Municipal Limit shape
+                if (layers.limite) {
+                    map.fitBounds(layers.limite.getBounds(), { padding: [30, 30], animate: true, duration: 1.5 });
+                }
+
+                // Fade out full screen loader
                 loadingOverlay.style.opacity = 0;
                 setTimeout(() => {
                     loadingOverlay.style.display = 'none';
                 }, 500);
 
-                // Show toast notification
+                // Highlight status with Toast notifications
                 toastNotification.classList.add('active');
                 setTimeout(() => {
                     toastNotification.classList.remove('active');
                 }, 4000);
 
-                // Zoom immediately to loaded Bonópolis data with a beautiful smooth bound fit
-                map.fitBounds(areaImovelLayer.getBounds(), { padding: [50, 50], animate: true, duration: 1.5 });
-
             } catch (err) {
-                console.error('Erro ao carregar dados espaciais:', err);
-                loadingStatus.innerHTML = `<span style="color: #ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> Falha ao carregar</span>`;
-                document.querySelector('.loading-subtext').innerHTML = `Verifique se os arquivos GeoJSON estão na pasta <strong>./data/</strong>. Detalhes: ${err.message}`;
+                console.error('Falha na importação cartográfica:', err);
+                loadingStatus.innerHTML = `<span style="color: #ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> Falha na Importação</span>`;
+                document.querySelector('.loading-subtext').innerHTML = `Certifique-se de que os arquivos GeoJSON estão na pasta <strong>./data/</strong>.<br>Erro: ${err.message}`;
             }
         }
 
-        // Setup Layer toggles between Sidebar controls and Leaflet
+        // Manage state switches between Map layers and custom Sidebar toggles
         function setupLayerToggles() {
-            // Checkbox 1: Malha Municipal
-            checkMalha.addEventListener('change', () => {
-                if (checkMalha.checked) {
-                    map.addLayer(areaImovelLayer);
-                } else {
-                    map.removeLayer(areaImovelLayer);
-                }
+            // Bind Sidebar switches to Map Layers
+            checkLimite.addEventListener('change', () => {
+                if (checkLimite.checked) map.addLayer(layers.limite);
+                else map.removeLayer(layers.limite);
             });
 
-            // Checkbox 2: Drenagem
-            checkDrenagem.addEventListener('change', () => {
-                if (checkDrenagem.checked) {
-                    map.addLayer(hidrografiaMunLayer);
-                } else {
-                    map.removeLayer(hidrografiaMunLayer);
-                }
+            checkHidrografia.addEventListener('change', () => {
+                if (checkHidrografia.checked) map.addLayer(layers.hidrografia);
+                else map.removeLayer(layers.hidrografia);
             });
 
-            // Checkbox 3: Buffer
-            checkBuffer.addEventListener('change', () => {
-                if (checkBuffer.checked) {
-                    map.addLayer(hidrografiaAreaLayer);
-                } else {
-                    map.removeLayer(hidrografiaAreaLayer);
-                }
+            checkAppMunicipal.addEventListener('change', () => {
+                if (checkAppMunicipal.checked) map.addLayer(layers.app_municipal);
+                else map.removeLayer(layers.app_municipal);
             });
 
-            // Sync backward: If user toggles layer in L.control.layers, update sidebar checkbox
+            checkViario.addEventListener('change', () => {
+                if (checkViario.checked) map.addLayer(layers.viario);
+                else map.removeLayer(layers.viario);
+            });
+
+            checkViarioPrincipal.addEventListener('change', () => {
+                if (checkViarioPrincipal.checked) map.addLayer(layers.viario_principal);
+                else map.removeLayer(layers.viario_principal);
+            });
+
+            checkSupressao.addEventListener('change', () => {
+                if (checkSupressao.checked) map.addLayer(layers.supressao);
+                else map.removeLayer(layers.supressao);
+            });
+
+            // Backward binding: Sync Sidebar toggles if Layer Control base layer changes
+            map.on('baselayerchange', (e) => {
+                if (e.name === "OpenStreetMap") btnOsm.checked = true;
+                if (e.name === "Esri Satellite") btnEsri.checked = true;
+                if (e.name === "Sem Mapa de Fundo") btnNoBasemap.checked = true;
+            });
+
+            // Backward binding: Sync Sidebar toggles if Layer Control overlays are clicked
             map.on('layeradd', (e) => {
-                if (e.layer === areaImovelLayer) checkMalha.checked = true;
-                if (e.layer === hidrografiaMunLayer) checkDrenagem.checked = true;
-                if (e.layer === hidrografiaAreaLayer) checkBuffer.checked = true;
+                if (e.layer === layers.limite) checkLimite.checked = true;
+                if (e.layer === layers.hidrografia) checkHidrografia.checked = true;
+                if (e.layer === layers.app_municipal) checkAppMunicipal.checked = true;
+                if (e.layer === layers.viario) checkViario.checked = true;
+                if (e.layer === layers.viario_principal) checkViarioPrincipal.checked = true;
+                if (e.layer === layers.supressao) checkSupressao.checked = true;
+                
+                // Re-sync reactive on-screen legend items opacity
+                syncLegendItems();
             });
 
             map.on('layerremove', (e) => {
-                if (e.layer === areaImovelLayer) checkMalha.checked = false;
-                if (e.layer === hidrografiaMunLayer) checkDrenagem.checked = false;
-                if (e.layer === hidrografiaAreaLayer) checkBuffer.checked = false;
+                if (e.layer === layers.limite) checkLimite.checked = false;
+                if (e.layer === layers.hidrografia) checkHidrografia.checked = false;
+                if (e.layer === layers.app_municipal) checkAppMunicipal.checked = false;
+                if (e.layer === layers.viario) checkViario.checked = false;
+                if (e.layer === layers.viario_principal) checkViarioPrincipal.checked = false;
+                if (e.layer === layers.supressao) checkSupressao.checked = false;
+                
+                // Re-sync reactive on-screen legend items opacity
+                syncLegendItems();
             });
         }
 
-        // Load map on page load
+        // Initialize load sequence on page load
         window.addEventListener('load', initMap);
     </script>
 </body>
